@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Transaction = require('../models/Transaction');
+const Referral = require('../models/Referral');
 const { sendSMS } = require('../utils/smsService');
 
 const router = express.Router();
@@ -132,37 +133,11 @@ router.post('/complete-profile', async (req, res) => {
     if (referredBy) {
         const referringUser = await User.findById(referredBy);
         if (referringUser) {
-            referringUser.referrals.push(user._id);
-
-            // Award bonus to referrer
-            referringUser.wallet.availableBalance += 100;
-
-            // Award bonus to new user
-            user.wallet.availableBalance += 100;
-
-            await referringUser.save();
-
-            // Create transaction for referrer
-            await Transaction.create({
-                userId: referringUser._id,
-                reference: `REF-${user._id}-${Date.now()}`,
-                type: 'referral_bonus',
-                amount: 100,
-                netAmount: 100,
-                description: `Referral bonus for referring ${user.personalInfo.firstName}`,
-                status: 'completed',
+            const referral = new Referral({
+                referrer: referringUser._id,
+                referredUser: user._id,
             });
-
-            // Create transaction for new user
-            await Transaction.create({
-                userId: user._id,
-                reference: `REF-${referringUser._id}-${Date.now()}`,
-                type: 'referral_bonus',
-                amount: 100,
-                netAmount: 100,
-                description: `Referral bonus for being referred by ${referringUser.personalInfo.firstName}`,
-                status: 'completed',
-            });
+            await referral.save();
         }
     }
 

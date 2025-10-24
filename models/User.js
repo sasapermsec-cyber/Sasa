@@ -63,6 +63,10 @@ const userSchema = new mongoose.Schema({
     lastWithdrawal: { type: Date }
   },
 
+  referralEarnings: { type: Number, default: 0 },
+  totalReferralEarnings: { type: Number, default: 0 },
+  withdrawnReferralEarnings: { type: Number, default: 0 },
+
   // Location
   location: {
     state: { type: String, required: true },
@@ -87,7 +91,6 @@ const userSchema = new mongoose.Schema({
   completedGames: { type: Number, default: 0 },
   referralCode: { type: String, unique: true },
   referredBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-  referrals: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   totalEarnings: { type: Number, default: 0 },
   rating: { type: Number, default: 5.0, min: 0, max: 5 },
 
@@ -101,5 +104,40 @@ userSchema.pre('save', function(next) {
   this.updatedAt = Date.now();
   next();
 });
+
+userSchema.methods.withdrawReferralEarnings = async function () {
+    if (this.referralEarnings < 16000) {
+        throw new Error('You need at least ₦16,000 in referral earnings to withdraw');
+    }
+
+    const amountToWithdraw = this.referralEarnings;
+
+    this.wallet.availableBalance += amountToWithdraw;
+    this.withdrawnReferralEarnings += amountToWithdraw;
+    this.referralEarnings = 0;
+
+    await this.save();
+
+    const Transaction = mongoose.model('Transaction');
+    await Transaction.create({
+        userId: this._id,
+        reference: `REF-WITHDRAW-${Date.now()}`,
+        type: 'referral_withdrawal',
+        amount: amountToWithdraw,
+        netAmount: amountToWithdraw,
+        source: {
+            type: 'referral_earnings',
+            name: 'Referral Earnings Withdrawal'
+        },
+        description: `Withdrawn referral earnings of ₦${amountToWithdraw} to main wallet`,
+        status: 'completed'
+    });
+
+    return {
+        success: true,
+        message: `₦${amountToWithdraw} referral earnings transferred to main wallet`,
+        newBalance: this.wallet.availableBalance
+    };
+};
 
 module.exports = mongoose.model('User', userSchema);

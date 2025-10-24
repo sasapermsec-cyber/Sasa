@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform
 } from 'react-native';
+import axios from 'axios';
 
 const PhoneVerificationScreen = ({ navigation }) => {
   const [phoneNumber, setPhoneNumber] = useState('');

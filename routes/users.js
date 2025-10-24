@@ -2,6 +2,7 @@
 const express = require('express');
 const auth = require('../middleware/auth');
 const User = require('../models/User');
+const Referral = require('../models/Referral');
 
 const router = express.Router();
 
@@ -194,7 +195,7 @@ router.patch('/:userId/location', auth, async (req, res) => {
 // Get current user's profile
 router.get('/me', auth, async (req, res) => {
     try {
-        const user = await User.findById(req.user.id).select('-password');
+        const user = await User.findById(req.user.userId).select('-password');
         res.json(user);
     } catch (err) {
         console.error(err.message);
@@ -205,13 +206,18 @@ router.get('/me', auth, async (req, res) => {
 // Get user's referral details
 router.get('/me/referrals', auth, async (req, res) => {
     try {
-        const user = await User.findById(req.user.id)
-            .select('referralCode referrals')
-            .populate('referrals', 'personalInfo.firstName personalInfo.lastName createdAt');
+        const user = await User.findById(req.user.userId).select('referralCode');
         if (!user) {
             return res.status(404).json({ msg: 'User not found' });
         }
-        res.json(user);
+
+        const referrals = await Referral.find({ referrer: req.user.userId })
+            .populate('referredUser', 'personalInfo.firstName personalInfo.lastName createdAt');
+
+        res.json({
+            referralCode: user.referralCode,
+            referrals,
+        });
     } catch (err) {
         console.error(err.message);
         res.status(500).send('Server Error');

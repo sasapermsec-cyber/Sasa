@@ -20,6 +20,7 @@ import ArenaScreen from './screens/main/ArenaScreen';
 import WalletScreen from './screens/main/WalletScreen';
 import ProfileScreen from './screens/main/ProfileScreen';
 import ReferralScreen from './screens/main/ReferralScreen';
+import WithdrawReferralScreen from './screens/main/WithdrawReferralScreen';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -77,6 +78,17 @@ function MainTabNavigator({ route }) {
       <Tab.Screen name="Profile" options={{ title: 'Profile' }}>
         {(props) => <ProfileScreen {...props} token={token} userId={userId} />}
       </Tab.Screen>
+      <Tab.Screen name="Referral" options={{ title: 'Refer & Earn',
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons
+              name={focused ? 'people' : 'people-outline'}
+              size={size}
+              color={color}
+            />
+          )
+        }}>
+        {(props) => <ReferralScreen {...props} token={token} userId={userId} />}
+        </Tab.Screen>
     </Tab.Navigator>
   );
 }
@@ -136,6 +148,11 @@ export default function AppNavigator() {
           name="Referrals"
           component={ReferralScreen}
           options={{ title: 'Your Referrals' }}
+        />
+        <Stack.Screen
+          name="WithdrawReferral"
+          component={WithdrawReferralScreen}
+          options={{ title: 'Withdraw Earnings' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

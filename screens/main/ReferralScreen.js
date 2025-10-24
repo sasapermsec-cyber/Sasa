@@ -64,10 +64,10 @@ const ReferralScreen = ({ route }) => {
         renderItem={({ item }) => (
           <View style={styles.referralItem}>
             <Text style={styles.referralName}>
-              {item.personalInfo.firstName} {item.personalInfo.lastName}
+              {item.referredUser.personalInfo.firstName} {item.referredUser.personalInfo.lastName}
             </Text>
             <Text style={styles.referralDate}>
-              Joined on {new Date(item.createdAt).toLocaleDateString()}
+              Joined on {new Date(item.referredUser.createdAt).toLocaleDateString()}
             </Text>
           </View>
         )}

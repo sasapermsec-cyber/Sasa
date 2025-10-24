@@ -25,6 +25,8 @@ const transactionSchema = new mongoose.Schema({
       'bonus',
       'penalty',
       'referral_bonus',
+      'referral_withdrawal',
+      'referral_earning',
     ],
     required: true
   },

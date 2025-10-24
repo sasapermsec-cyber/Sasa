@@ -8,6 +8,7 @@ import {
   Alert,
   Modal
 } from 'react-native';
+import axios from 'axios';
 
 const SkillTreeScreen = ({ navigation, route }) => {
   const { token, userId, archetype, goal } = route.params;
@@ -184,7 +185,16 @@ const SkillTreeScreen = ({ navigation, route }) => {
     }
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
+    try {
+      await axios.post('/api/referrals/complete-onboarding', {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+    } catch (error) {
+      // It's not critical if this fails, so we won't block the user
+      console.error('Failed to mark referral as complete:', error);
+    }
+
     navigation.navigate('MainApp', {
       screen: 'GigMap',
       params: { token, userId },
